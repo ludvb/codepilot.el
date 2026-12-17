@@ -1,0 +1,30 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y emacs-nox python3-venv
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r scripts/requirements-chatgpt.txt
+      - name: Byte-compile Emacs Lisp
+        run: |
+          emacs -Q --batch -L . --eval '(setq byte-compile-error-on-warn t)' \
+            -f batch-byte-compile *.el
+      - name: Run ERT
+        run: |
+          emacs -Q --batch -L . -L test \
+            --eval '(dolist (file (directory-files "test" nil "-test[.]el$"))
+                      (require (intern (file-name-base file))))' \
+            -f ert-run-tests-batch-and-exit
+      - name: Run Python tests
+        run: .venv/bin/python -B -m unittest discover -s test

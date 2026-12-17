@@ -1,0 +1,2 @@
+# Optional dependency for Sign in with ChatGPT; no API key is used.
+PyJWT[crypto]>=2.10.1,<3

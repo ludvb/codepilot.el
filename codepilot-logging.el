@@ -1,5 +1,14 @@
 ;;; codepilot-logging.el --- Logging utilities for codepilot -*- lexical-binding: t; -*-
 
+;; Copyright (C) 2024-2026 Ludvig Bergenstråhle
+;; SPDX-License-Identifier: GPL-3.0-or-later
+
+;;; Commentary:
+
+;; Logging utilities for codepilot.
+
+;;; Code:
+
 (require 'cl-lib)
 (require 'subr-x)
 
@@ -15,10 +24,11 @@
 
 (defcustom codepilot-logging-level 'info
   "Logging level. If nil, suppress logging."
-  :type '(choice (const :tag "Debug" 'debug)
-                 (const :tag "Info" 'info)
-                 (const :tag "Warn" 'warn)
-                 (const :tag "Error" 'error))
+  :type '(choice (const :tag "Disabled" nil)
+                 (const :tag "Debug" debug)
+                 (const :tag "Info" info)
+                 (const :tag "Warn" warn)
+                 (const :tag "Error" error))
   :group 'codepilot-logging)
 
 (defun codepilot-logging-level-as-number (level)
@@ -30,10 +40,11 @@
         (t 4)))
 
 (cl-defun codepilot-log (level message &rest args)
-  "Write MESSAGE with ARGS to BUFFER. Only write if `codepilot-logging-level' is
-equal to or greater than LEVEL."
-  (when (<= (codepilot-logging-level-as-number level)
-            (codepilot-logging-level-as-number codepilot-logging-level))
+  "Write MESSAGE with ARGS when LEVEL meets `codepilot-logging-level'.
+A nil logging level disables all messages."
+  (when (and codepilot-logging-level
+             (>= (codepilot-logging-level-as-number level)
+                 (codepilot-logging-level-as-number codepilot-logging-level)))
     (let ((formatted-message
             (apply #'format (string-join (list "[%s %s]" message "\n") " ")
                    (upcase (symbol-name level))
